@@ -1,0 +1,331 @@
+<?xml version="1.0" encoding="utf-8" ?>
+<ContentPage xmlns="http://schemas.microsoft.com/dotnet/2021/maui"
+             xmlns:x="http://schemas.microsoft.com/winfx/2009/xaml"
+             xmlns:vm="clr-namespace:PrevisaoDoTempo.ViewModels"
+             xmlns:models="clr-namespace:PrevisaoDoTempo.Models"
+             xmlns:lvc="clr-namespace:LiveChartsCore.SkiaSharpView.Maui;assembly=LiveChartsCore.SkiaSharpView.Maui"
+             x:Class="PrevisaoDoTempo.Views.MainPage"
+             x:DataType="vm:WeatherViewModel"
+             BackgroundColor="{StaticResource PageBackground}"
+             Title="Previsão do Tempo">
+
+    <ScrollView SafeAreaEdges="All">
+        <VerticalStackLayout Padding="{StaticResource PagePadding}"
+                             Spacing="{StaticResource SpacingSection}"
+                             MaximumWidthRequest="640"
+                             HorizontalOptions="Fill">
+
+            <!-- Header -->
+            <VerticalStackLayout Spacing="6">
+                <HorizontalStackLayout Spacing="12">
+                    <Border BackgroundColor="{StaticResource PrimarySoft}"
+                            StrokeThickness="0"
+                            StrokeShape="RoundRectangle 12"
+                            Padding="10"
+                            VerticalOptions="Center">
+                        <Label Text="🌤️" FontSize="20" />
+                    </Border>
+                    <Label Text="Início"
+                           Style="{StaticResource WeatherPageTitle}" />
+                </HorizontalStackLayout>
+                <Label Text="Veja o clima da sua cidade favorita e explore previsões com gráficos interativos."
+                       Style="{StaticResource WeatherPageSubtitle}" />
+            </VerticalStackLayout>
+
+            <!-- Onboarding -->
+            <Border Style="{StaticResource WeatherCard}"
+                    IsVisible="{Binding ShowOnboarding}">
+                <VerticalStackLayout Spacing="12">
+                    <Label Text="Informe sua cidade favorita"
+                           Style="{StaticResource WeatherSectionTitle}" />
+                    <Label Text="Busque abaixo e selecione a cidade que deseja acompanhar ao abrir o app."
+                           Style="{StaticResource WeatherPageSubtitle}" />
+                </VerticalStackLayout>
+            </Border>
+
+            <!-- Busca -->
+            <VerticalStackLayout Spacing="8">
+                <Label Text="Buscar cidade"
+                       Style="{StaticResource WeatherSectionTitle}" />
+
+                <Border Style="{StaticResource WeatherSearchBox}">
+                    <VerticalStackLayout Spacing="8">
+                        <Entry Style="{StaticResource WeatherSearchEntry}"
+                               Text="{Binding SearchText}"
+                               Placeholder="Ex.: São Paulo, Curitiba, Lisboa"
+                               ReturnCommand="{Binding SearchCitiesCommand}" />
+                        <Button Style="{StaticResource WeatherPrimaryButton}"
+                                Text="Buscar"
+                                HorizontalOptions="Fill"
+                                Command="{Binding SearchCitiesCommand}" />
+                    </VerticalStackLayout>
+                </Border>
+            </VerticalStackLayout>
+
+            <!-- Loading -->
+            <VerticalStackLayout IsVisible="{Binding IsLoading}"
+                                 Spacing="10"
+                                 HorizontalOptions="Center"
+                                 Padding="0,8">
+                <ActivityIndicator IsRunning="{Binding IsLoading}"
+                                   Color="{StaticResource Primary}"
+                                   HeightRequest="28"
+                                   WidthRequest="28" />
+                <Label Text="Consultando previsão..."
+                       Style="{StaticResource WeatherEmptyLabel}" />
+            </VerticalStackLayout>
+
+            <!-- Error -->
+            <Border IsVisible="{Binding HasError}"
+                    BackgroundColor="{StaticResource ErrorSoft}"
+                    Stroke="{StaticResource Error}"
+                    StrokeThickness="1"
+                    StrokeShape="RoundRectangle 12"
+                    Padding="0">
+                <Label Text="{Binding ErrorMessage}"
+                       Style="{StaticResource WeatherErrorLabel}" />
+            </Border>
+
+            <!-- Suggestions -->
+            <VerticalStackLayout IsVisible="{Binding HasSuggestions}" Spacing="8">
+                <Label Text="Selecione uma cidade"
+                       Style="{StaticResource WeatherSectionTitle}" />
+                <CollectionView ItemsSource="{Binding CitySuggestions}"
+                                SelectionMode="None"
+                                MaximumHeightRequest="240">
+                    <CollectionView.ItemTemplate>
+                        <DataTemplate x:DataType="models:CityLocation">
+                            <Border Style="{StaticResource WeatherSuggestionItem}">
+                                <Border.GestureRecognizers>
+                                    <TapGestureRecognizer Command="{Binding Source={RelativeSource AncestorType={x:Type ContentPage}}, Path=BindingContext.SelectCityCommand}"
+                                                          CommandParameter="{Binding .}" />
+                                </Border.GestureRecognizers>
+                                <HorizontalStackLayout Spacing="10">
+                                    <Label Text="📍" FontSize="16" VerticalOptions="Center" />
+                                    <Label Text="{Binding DisplayName}"
+                                           FontFamily="OpenSansSemibold"
+                                           FontSize="15"
+                                           TextColor="{StaticResource TextPrimary}"
+                                           LineBreakMode="TailTruncation"
+                                           VerticalOptions="Center"
+                                           HorizontalOptions="Fill" />
+                                </HorizontalStackLayout>
+                            </Border>
+                        </DataTemplate>
+                    </CollectionView.ItemTemplate>
+                </CollectionView>
+            </VerticalStackLayout>
+
+            <Label Text="Nenhuma cidade encontrada. Tente outro nome ou verifique a grafia."
+                   Style="{StaticResource WeatherEmptyLabel}"
+                   IsVisible="{Binding ShowNoResults}" />
+
+            <!-- Current weather -->
+            <Border Style="{StaticResource WeatherHeroCard}"
+                    IsVisible="{Binding HasWeather}">
+                <VerticalStackLayout Spacing="16">
+
+                    <Grid ColumnDefinitions="*,Auto" ColumnSpacing="8">
+                        <VerticalStackLayout Grid.Column="0" Spacing="4">
+                            <HorizontalStackLayout Spacing="8">
+                                <Label Text="Clima agora"
+                                       FontFamily="OpenSansRegular"
+                                       FontSize="13"
+                                       TextColor="{StaticResource TextSecondary}" />
+                                <Border BackgroundColor="{StaticResource PrimarySoft}"
+                                        StrokeThickness="0"
+                                        StrokeShape="RoundRectangle 8"
+                                        Padding="8,2"
+                                        IsVisible="{Binding IsShowingFavoriteCity}">
+                                    <Label Text="Cidade favorita"
+                                           FontFamily="OpenSansSemibold"
+                                           FontSize="11"
+                                           TextColor="{StaticResource PrimaryDark}" />
+                                </Border>
+                            </HorizontalStackLayout>
+                            <Label Text="{Binding SelectedCity.DisplayName}"
+                                   Style="{StaticResource WeatherCityName}" />
+                        </VerticalStackLayout>
+                        <Button Grid.Column="1"
+                                Style="{StaticResource WeatherIconButton}"
+                                Text="↻"
+                                Command="{Binding RefreshWeatherCommand}" />
+                    </Grid>
+
+                    <Grid ColumnDefinitions="Auto,*"
+                          ColumnSpacing="12"
+                          VerticalOptions="Center">
+                        <Border Grid.Column="0"
+                                BackgroundColor="{StaticResource PrimarySoft}"
+                                StrokeThickness="0"
+                                StrokeShape="RoundRectangle 20"
+                                Padding="12"
+                                VerticalOptions="Center">
+                            <Label Text="{Binding CurrentWeather.Icon}"
+                                   Style="{StaticResource WeatherHeroIcon}" />
+                        </Border>
+                        <VerticalStackLayout Grid.Column="1"
+                                             VerticalOptions="Center"
+                                             Spacing="0">
+                            <HorizontalStackLayout Spacing="4">
+                                <Label Text="{Binding CurrentWeather.Temperature, StringFormat='{0:F0}'}"
+                                       Style="{StaticResource WeatherTemperature}" />
+                                <Label Text="°C"
+                                       FontFamily="OpenSansSemibold"
+                                       FontSize="22"
+                                       TextColor="{StaticResource TextSecondary}"
+                                       VerticalOptions="End"
+                                       Margin="0,0,0,8" />
+                            </HorizontalStackLayout>
+                            <Label Text="{Binding CurrentWeather.Description}"
+                                   FontFamily="OpenSansSemibold"
+                                   FontSize="15"
+                                   TextColor="{StaticResource PrimaryDark}"
+                                   LineBreakMode="TailTruncation"
+                                   MaxLines="2" />
+                        </VerticalStackLayout>
+                    </Grid>
+
+                    <FlexLayout Wrap="Wrap"
+                                Direction="Row"
+                                JustifyContent="SpaceBetween"
+                                AlignItems="Stretch">
+                        <Border Style="{StaticResource WeatherStatCard}"
+                                FlexLayout.Basis="31%"
+                                Margin="0,0,0,8">
+                            <VerticalStackLayout Spacing="4">
+                                <Label Text="Sensação" Style="{StaticResource WeatherStatLabel}" />
+                                <Label Text="{Binding CurrentWeather.ApparentTemperature, StringFormat='{0:F0}°'}"
+                                       Style="{StaticResource WeatherStatValue}" />
+                            </VerticalStackLayout>
+                        </Border>
+                        <Border Style="{StaticResource WeatherStatCard}"
+                                FlexLayout.Basis="31%"
+                                Margin="0,0,0,8">
+                            <VerticalStackLayout Spacing="4">
+                                <Label Text="Umidade" Style="{StaticResource WeatherStatLabel}" />
+                                <Label Text="{Binding CurrentWeather.Humidity, StringFormat='{0}%'}"
+                                       Style="{StaticResource WeatherStatValue}" />
+                            </VerticalStackLayout>
+                        </Border>
+                        <Border Style="{StaticResource WeatherStatCard}"
+                                FlexLayout.Basis="31%"
+                                Margin="0,0,0,8">
+                            <VerticalStackLayout Spacing="4">
+                                <Label Text="Vento" Style="{StaticResource WeatherStatLabel}" />
+                                <Label Text="{Binding CurrentWeather.WindSpeed, StringFormat='{0:F0} km/h'}"
+                                       Style="{StaticResource WeatherStatValue}" />
+                            </VerticalStackLayout>
+                        </Border>
+                    </FlexLayout>
+
+                    <Button Text="Salvar como favorita"
+                            Style="{StaticResource WeatherPrimaryButton}"
+                            HorizontalOptions="Fill"
+                            IsVisible="{Binding CanSaveFavoriteCity}"
+                            Command="{Binding SetFavoriteCityCommand}" />
+                </VerticalStackLayout>
+            </Border>
+
+            <!-- Period selector -->
+            <VerticalStackLayout IsVisible="{Binding HasWeather}" Spacing="10">
+                <Label Text="Período dos gráficos"
+                       Style="{StaticResource WeatherSectionTitle}" />
+                <FlexLayout Wrap="Wrap"
+                            Direction="Row"
+                            JustifyContent="Start"
+                            AlignItems="Center">
+                    <Button Text="24h"
+                            Style="{StaticResource WeatherPeriodChip}"
+                            Margin="0,0,8,8"
+                            BackgroundColor="{Binding IsPeriod24Selected, Converter={StaticResource BoolToChipColorConverter}}"
+                            TextColor="{Binding IsPeriod24Selected, Converter={StaticResource BoolToChipTextColorConverter}}"
+                            Command="{Binding ChangePeriodCommand}"
+                            CommandParameter="{x:Static models:ForecastPeriod.Hours24}" />
+                    <Button Text="48h"
+                            Style="{StaticResource WeatherPeriodChip}"
+                            Margin="0,0,8,8"
+                            BackgroundColor="{Binding IsPeriod48Selected, Converter={StaticResource BoolToChipColorConverter}}"
+                            TextColor="{Binding IsPeriod48Selected, Converter={StaticResource BoolToChipTextColorConverter}}"
+                            Command="{Binding ChangePeriodCommand}"
+                            CommandParameter="{x:Static models:ForecastPeriod.Hours48}" />
+                    <Button Text="7 dias"
+                            Style="{StaticResource WeatherPeriodChip}"
+                            Margin="0,0,8,8"
+                            BackgroundColor="{Binding IsPeriod7Selected, Converter={StaticResource BoolToChipColorConverter}}"
+                            TextColor="{Binding IsPeriod7Selected, Converter={StaticResource BoolToChipTextColorConverter}}"
+                            Command="{Binding ChangePeriodCommand}"
+                            CommandParameter="{x:Static models:ForecastPeriod.Days7}" />
+                </FlexLayout>
+            </VerticalStackLayout>
+
+            <!-- Temperature chart -->
+            <Border Style="{StaticResource WeatherChartCard}"
+                    IsVisible="{Binding ShowCharts}">
+                <VerticalStackLayout Spacing="12">
+                    <Label Text="Variação de temperatura"
+                           Style="{StaticResource WeatherSectionTitle}" />
+                    <lvc:CartesianChart Series="{Binding TemperatureSeries}"
+                                        XAxes="{Binding TemperatureXAxes}"
+                                        HeightRequest="{StaticResource ChartHeightTemperature}" />
+                </VerticalStackLayout>
+            </Border>
+
+            <!-- Rain chart -->
+            <Border Style="{StaticResource WeatherChartCard}"
+                    IsVisible="{Binding ShowCharts}">
+                <VerticalStackLayout Spacing="12">
+                    <Label Text="Previsão de chuva"
+                           Style="{StaticResource WeatherSectionTitle}" />
+                    <Label Text="Probabilidade de precipitação (%)"
+                           FontFamily="OpenSansRegular"
+                           FontSize="13"
+                           TextColor="{StaticResource TextSecondary}" />
+                    <lvc:CartesianChart Series="{Binding RainSeries}"
+                                        XAxes="{Binding RainXAxes}"
+                                        HeightRequest="{StaticResource ChartHeightRain}" />
+                </VerticalStackLayout>
+            </Border>
+
+            <!-- 7-day forecast -->
+            <VerticalStackLayout IsVisible="{Binding HasWeather}" Spacing="10">
+                <Label Text="Próximos 7 dias"
+                       Style="{StaticResource WeatherSectionTitle}" />
+                <CollectionView ItemsSource="{Binding DailyForecasts}"
+                                SelectionMode="None"
+                                HeightRequest="{StaticResource ForecastListHeight}">
+                    <CollectionView.ItemsLayout>
+                        <LinearItemsLayout Orientation="Horizontal" ItemSpacing="10" />
+                    </CollectionView.ItemsLayout>
+                    <CollectionView.ItemTemplate>
+                        <DataTemplate x:DataType="models:DailyForecast">
+                            <Border Style="{StaticResource WeatherForecastCard}">
+                                <VerticalStackLayout Spacing="4" HorizontalOptions="Center">
+                                    <Label Text="{Binding DayName}"
+                                           FontFamily="OpenSansSemibold"
+                                           FontSize="13"
+                                           TextColor="{StaticResource TextPrimary}"
+                                           HorizontalTextAlignment="Center" />
+                                    <Label Text="{Binding Icon}"
+                                           FontSize="24"
+                                           HorizontalTextAlignment="Center" />
+                                    <Label Text="{Binding TemperatureMax, StringFormat='{0:F0}°'}"
+                                           FontFamily="OpenSansSemibold"
+                                           FontSize="16"
+                                           TextColor="{StaticResource TextPrimary}"
+                                           HorizontalTextAlignment="Center" />
+                                    <Label Text="{Binding TemperatureMin, StringFormat='{0:F0}°'}"
+                                           FontFamily="OpenSansRegular"
+                                           FontSize="13"
+                                           TextColor="{StaticResource TextMuted}"
+                                           HorizontalTextAlignment="Center" />
+                                </VerticalStackLayout>
+                            </Border>
+                        </DataTemplate>
+                    </CollectionView.ItemTemplate>
+                </CollectionView>
+            </VerticalStackLayout>
+
+        </VerticalStackLayout>
+    </ScrollView>
+</ContentPage>

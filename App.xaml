@@ -1,0 +1,20 @@
+﻿<?xml version = "1.0" encoding = "UTF-8" ?>
+<Application xmlns="http://schemas.microsoft.com/dotnet/2021/maui"
+             xmlns:x="http://schemas.microsoft.com/winfx/2009/xaml"
+             xmlns:local="clr-namespace:PrevisaoDoTempo"
+             xmlns:converters="clr-namespace:PrevisaoDoTempo.Converters"
+             x:Class="PrevisaoDoTempo.App">
+    <Application.Resources>
+        <ResourceDictionary>
+            <ResourceDictionary.MergedDictionaries>
+                <ResourceDictionary Source="Resources/Styles/Colors.xaml" />
+                <ResourceDictionary Source="Resources/Styles/Styles.xaml" />
+                <ResourceDictionary Source="Resources/Styles/WeatherStyles.xaml" />
+            </ResourceDictionary.MergedDictionaries>
+
+            <converters:InvertedBoolConverter x:Key="InvertedBoolConverter" />
+            <converters:BoolToChipColorConverter x:Key="BoolToChipColorConverter" />
+            <converters:BoolToChipTextColorConverter x:Key="BoolToChipTextColorConverter" />
+        </ResourceDictionary>
+    </Application.Resources>
+</Application>

@@ -1,0 +1,86 @@
+﻿<?xml version="1.0" encoding="UTF-8" ?>
+<ResourceDictionary
+    xmlns="http://schemas.microsoft.com/dotnet/2021/maui"
+    xmlns:x="http://schemas.microsoft.com/winfx/2009/xaml">
+
+    <!-- Design tokens — tema claro (inspirado em apps de clima modernos) -->
+    <Color x:Key="PageBackground">#F0F9FF</Color>
+    <Color x:Key="PageBackgroundEnd">#F8FAFC</Color>
+    <Color x:Key="Surface">#FFFFFF</Color>
+    <Color x:Key="SurfaceMuted">#F1F5F9</Color>
+
+    <Color x:Key="Primary">#0284C7</Color>
+    <Color x:Key="PrimaryLight">#38BDF8</Color>
+    <Color x:Key="PrimarySoft">#E0F2FE</Color>
+    <Color x:Key="PrimaryDark">#0369A1</Color>
+
+    <Color x:Key="TextPrimary">#0F172A</Color>
+    <Color x:Key="TextSecondary">#64748B</Color>
+    <Color x:Key="TextMuted">#94A3B8</Color>
+    <Color x:Key="TextOnPrimary">#FFFFFF</Color>
+
+    <Color x:Key="Border">#E2E8F0</Color>
+    <Color x:Key="BorderLight">#F1F5F9</Color>
+    <Color x:Key="Error">#DC2626</Color>
+    <Color x:Key="ErrorSoft">#FEE2E2</Color>
+
+    <Color x:Key="HeroStart">#BAE6FD</Color>
+    <Color x:Key="HeroEnd">#E0F2FE</Color>
+    <Color x:Key="AccentSun">#F59E0B</Color>
+
+    <!-- Compatibilidade com estilos base MAUI -->
+    <Color x:Key="White">#FFFFFF</Color>
+    <Color x:Key="Black">#0F172A</Color>
+    <Color x:Key="Gray100">#F1F5F9</Color>
+    <Color x:Key="Gray200">#E2E8F0</Color>
+    <Color x:Key="Gray300">#CBD5E1</Color>
+    <Color x:Key="Gray400">#94A3B8</Color>
+    <Color x:Key="Gray500">#64748B</Color>
+    <Color x:Key="Gray600">#475569</Color>
+    <Color x:Key="Gray900">#0F172A</Color>
+    <Color x:Key="Gray950">#020617</Color>
+    <Color x:Key="Secondary">#E0F2FE</Color>
+    <Color x:Key="Tertiary">#0369A1</Color>
+    <Color x:Key="MidnightBlue">#0F172A</Color>
+    <Color x:Key="OffBlack">#0F172A</Color>
+    <Color x:Key="PrimaryDarkText">#0F172A</Color>
+    <Color x:Key="SecondaryDarkText">#64748B</Color>
+    <Color x:Key="Magenta">#0284C7</Color>
+
+    <SolidColorBrush x:Key="PrimaryBrush" Color="{StaticResource Primary}" />
+    <SolidColorBrush x:Key="TextSecondaryBrush" Color="{StaticResource TextSecondary}" />
+    <SolidColorBrush x:Key="BorderBrush" Color="{StaticResource Border}" />
+
+    <LinearGradientBrush x:Key="PageGradientBrush" StartPoint="0,0" EndPoint="0,1">
+        <GradientStop Color="{StaticResource HeroEnd}" Offset="0.0" />
+        <GradientStop Color="{StaticResource PageBackground}" Offset="0.35" />
+        <GradientStop Color="{StaticResource PageBackgroundEnd}" Offset="1.0" />
+    </LinearGradientBrush>
+
+    <LinearGradientBrush x:Key="HeroGradientBrush" StartPoint="0,0" EndPoint="1,1">
+        <GradientStop Color="{StaticResource HeroStart}" Offset="0.0" />
+        <GradientStop Color="{StaticResource HeroEnd}" Offset="1.0" />
+    </LinearGradientBrush>
+
+    <LinearGradientBrush x:Key="PrimaryGradientBrush" StartPoint="0,0" EndPoint="1,0">
+        <GradientStop Color="{StaticResource Primary}" Offset="0.0" />
+        <GradientStop Color="{StaticResource PrimaryLight}" Offset="1.0" />
+    </LinearGradientBrush>
+
+    <!-- Spacing tokens — responsivos por idiom -->
+    <OnIdiom x:Key="SpacingSection" x:TypeArguments="x:Double"
+             Phone="12" Tablet="16" Desktop="16" />
+    <OnIdiom x:Key="SpacingCard" x:TypeArguments="x:Double"
+             Phone="8" Tablet="10" Desktop="10" />
+
+    <OnIdiom x:Key="PagePadding" x:TypeArguments="Thickness"
+             Phone="16,20,16,24" Tablet="24,28" Desktop="24,28" />
+
+    <OnIdiom x:Key="ChartHeightTemperature" x:TypeArguments="x:Double"
+             Phone="180" Tablet="220" Desktop="220" />
+    <OnIdiom x:Key="ChartHeightRain" x:TypeArguments="x:Double"
+             Phone="150" Tablet="180" Desktop="180" />
+    <OnIdiom x:Key="ForecastListHeight" x:TypeArguments="x:Double"
+             Phone="120" Tablet="130" Desktop="130" />
+
+</ResourceDictionary>
